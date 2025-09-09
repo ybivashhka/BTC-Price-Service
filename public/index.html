@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BTC Price Service</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>BTC/USDT</h1>
+      <div class="meta">
+        <span id="provider">—</span>
+        <span id="updated">—</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="cards">
+        <div class="card">
+          <div class="label">Bid (с учётом комиссии)</div>
+          <div class="value" id="bid">—</div>
+        </div>
+        <div class="card">
+          <div class="label">Ask (с учётом комиссии)</div>
+          <div class="value" id="ask">—</div>
+        </div>
+        <div class="card highlight">
+          <div class="label">Средняя</div>
+          <div class="value" id="avg">—</div>
+        </div>
+      </section>
+
+      <section class="details">
+        <div>
+          <span class="k">Исходный Bid:</span>
+          <span class="v" id="rawBid">—</span>
+        </div>
+        <div>
+          <span class="k">Исходный Ask:</span>
+          <span class="v" id="rawAsk">—</span>
+        </div>
+        <div>
+          <span class="k">Комиссия:</span>
+          <span class="v" id="fee">—</span>
+        </div>
+        <div>
+          <span class="k">Интервал обновления:</span>
+          <span class="v" id="interval">—</span>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <a href="/price" target="_blank">JSON API</a>
+      <a href="/health" target="_blank">Health</a>
+    </footer>
+  </div>
+
+  <script src="/main.js" defer></script>
+</body>
+</html>

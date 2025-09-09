@@ -1,0 +1,19 @@
+{
+  "name": "btc-price-service",
+  "version": "1.0.0",
+  "description": "Microservice that fetches BTC price from Binance, applies service fee, and exposes via HTTP endpoint.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "keywords": [
+    "bitcoin",
+    "binance",
+    "price",
+    "microservice"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
