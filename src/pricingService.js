@@ -40,11 +40,14 @@ function start() {
   const runner = async () => {
     try {
       await refreshOnce();
+      console.log(`[pricingService] Price updated: ${latest?.average?.toFixed(2)} USDT`);
     } catch (error) {
-      console.error('[pricingService] refresh error:', error);
+      const errorMsg = error && error.message ? error.message : String(error);
+      console.error(`[pricingService] refresh error: ${errorMsg}`);
     }
   };
 
+  console.log(`[pricingService] Starting price updates every ${updateIntervalMs}ms`);
   // trigger immediately
   runner();
   // schedule periodic refresh

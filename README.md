@@ -2,29 +2,78 @@
 
 Микросервис для получения текущей цены биткоина с биржи Binance с применением комиссии за обслуживание.
 
-## Возможности
+## Функциональность
 
-- Получение цены BTC/USDT с Binance API
+- Получение цены BTC/USDT с биржи Binance через API
 - Применение комиссии за обслуживание (по умолчанию 0.01%)
+- Расчет средней цены из скорректированных bid/ask
 - Автоматическое обновление цены каждые 10 секунд
-- Веб-интерфейс для просмотра цен
-- REST API для программного доступа
-- Настройка через переменные окружения
-- Docker-контейнер для развертывания
+- HTTP API для получения актуальных данных
+- Веб-интерфейс для визуализации данных
 
-## Быстрый старт
+## API Endpoints
 
-### Локальный запуск
+### GET /price
+Возвращает текущую цену биткоина с учетом комиссии.
 
-1. Установите Node.js 18+
-2. Клонируйте репозиторий
-3. Запустите сервис:
-
-```bash
-node src/server.js
+**Ответ:**
+```json
+{
+  "symbol": "BTCUSDT",
+  "source": "binance",
+  "providerBaseUrl": "https://api.binance.com",
+  "bid": 111578.5,
+  "ask": 111578.51,
+  "adjustedBid": 111567.34215,
+  "adjustedAsk": 111589.667851,
+  "average": 111578.5050005,
+  "feePercent": 0.01,
+  "updatedAt": "2025-09-09T00:31:05.900Z",
+  "intervalMs": 10000
+}
 ```
 
-Сервис будет доступен по адресу: http://localhost:3000
+### GET /health
+Проверка состояния сервиса.
+
+**Ответ:**
+```json
+{
+  "ok": true,
+  "hasPrice": true
+}
+```
+
+### GET /
+Веб-интерфейс с автоматическим обновлением цены.
+
+## Переменные окружения
+
+| Переменная | По умолчанию | Описание |
+|------------|--------------|----------|
+| `PORT` | 3000 | HTTP порт сервиса |
+| `SERVICE_FEE_PERCENT` | 0.01 | Комиссия в процентах |
+| `UPDATE_INTERVAL_MS` | 10000 | Интервал обновления в миллисекундах |
+| `UPDATE_INTERVAL_SECONDS` | - | Интервал обновления в секундах (альтернатива MS) |
+| `SYMBOL` | BTCUSDT | Торговая пара |
+| `BINANCE_BASE_URL` | https://api.binance.com | Базовый URL Binance API |
+| `BINANCE_BASE_URLS` | - | Список URL через запятую (fallback) |
+| `REQUEST_TIMEOUT_MS` | 5000 | Таймаут запросов к Binance |
+
+## Запуск
+
+### Локально
+
+```bash
+# Установка зависимостей
+npm install
+
+# Запуск с настройками по умолчанию
+npm start
+
+# Запуск с кастомными настройками
+PORT=3000 SERVICE_FEE_PERCENT=0.01 UPDATE_INTERVAL_MS=10000 node src/server.js
+```
 
 ### Docker
 
@@ -34,47 +83,51 @@ docker build -t btc-price-service .
 
 # Запуск контейнера
 docker run --rm -p 3000:3000 btc-price-service
+
+# Запуск с кастомными настройками
+docker run --rm -p 3000:3000 \
+  -e SERVICE_FEE_PERCENT=0.02 \
+  -e UPDATE_INTERVAL_MS=5000 \
+  btc-price-service
 ```
 
-## API Endpoints
+## Примеры использования
 
-- `GET /` - Веб-интерфейс
-- `GET /price` - JSON с ценами
-- `GET /health` - Статус сервиса
+### PowerShell
+```powershell
+# Запуск сервиса
+$env:port=3000; $env:service_fee_percent=0.01; node src/server.js
 
-## Переменные окружения
+# Проверка API
+curl.exe http://localhost:3000/price
+curl.exe http://localhost:3000/health
+```
 
-| Переменная | По умолчанию | Описание |
-|------------|--------------|----------|
-| `PORT` | 3000 | HTTP порт |
-| `UPDATE_INTERVAL_MS` | 10000 | Интервал обновления (мс) |
-| `SERVICE_FEE_PERCENT` | 0.01 | Комиссия за обслуживание (%) |
-| `SYMBOL` | BTCUSDT | Торговая пара |
-| `BINANCE_BASE_URLS` | api.binance.com,api1.binance.com,api2.binance.com,api3.binance.com | Список хостов Binance |
-| `REQUEST_TIMEOUT_MS` | 5000 | Таймаут запросов (мс) |
+### cURL
+```bash
+# Получение цены
+curl http://localhost:3000/price
 
-## Пример ответа API
-
-```json
-{
-  "symbol": "BTCUSDT",
-  "source": "binance",
-  "providerBaseUrl": "https://api.binance.com",
-  "bid": 112043.86,
-  "ask": 112043.87,
-  "adjustedBid": 112032.655614,
-  "adjustedAsk": 112055.074387,
-  "average": 112043.8650005,
-  "feePercent": 0.01,
-  "updatedAt": "2025-09-08T23:54:48.788Z",
-  "intervalMs": 10000
-}
+# Проверка здоровья
+curl http://localhost:3000/health
 ```
 
 ## Архитектура
 
-- **src/server.js** - HTTP сервер
-- **src/pricingService.js** - Логика обновления цен
-- **src/binanceClient.js** - Клиент для Binance API
-- **src/config.js** - Конфигурация
-- **public/** - Статические файлы веб-интерфейса
+- **Node.js** - серверная платформа
+- **HTTP API** - RESTful интерфейс
+- **Binance API** - источник данных о ценах
+- **Docker** - контейнеризация
+- **Fallback hosts** - отказоустойчивость при недоступности основного API
+
+## Логирование
+
+Сервис выводит в консоль:
+- Старт обновлений с интервалом
+- Успешные обновления цены
+- Ошибки при получении данных от Binance
+
+## Требования
+
+- Node.js >= 18
+- Доступ к интернету для запросов к Binance API
