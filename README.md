@@ -10,6 +10,8 @@
 - Автоматическое обновление цены каждые 10 секунд
 - HTTP API для получения актуальных данных
 - Веб-интерфейс для визуализации данных
+## Визуал
+<img width="1128" height="306" alt="image" src="https://github.com/user-attachments/assets/620dc705-a5ed-47e9-8cec-6f3b3b89f3a3" />
 
 ## API Endpoints
 
